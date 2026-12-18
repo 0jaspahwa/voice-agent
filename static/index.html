@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solo travel buddy</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 680px; margin: 24px auto; padding: 0 16px; color: #1d2433; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  .sub { color: #667; margin-top: 0; }
+  #status { font-weight: 600; margin: 12px 0; min-height: 1.4em; }
+  button { font-size: 16px; padding: 10px 16px; border-radius: 8px; border: 1px solid #335; background: #fff; cursor: pointer; }
+  button.main { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+  button:disabled { opacity: .5; cursor: default; }
+  #chat { margin-top: 16px; }
+  .msg { padding: 8px 12px; border-radius: 10px; margin: 6px 0; max-width: 85%; }
+  .agent { background: #eef2ff; }
+  .user { background: #f1f5f9; margin-left: auto; text-align: right; }
+  .meta { font-size: 12px; color: #889; }
+  .card { border: 2px solid #1d4ed8; border-radius: 12px; padding: 12px 16px; margin-top: 16px; }
+  .match { border-top: 1px solid #dde; padding: 8px 0; }
+  form { margin-top: 12px; display: flex; gap: 8px; }
+  input { flex: 1; font-size: 15px; padding: 8px; }
+</style>
+</head>
+<body>
+<h1>Solo travel buddy</h1>
+<p class="sub">Tell me where you're going solo. Hindi, English, or both.</p>
+
+<button id="go" class="main">Start talking</button>
+<button id="done" disabled>I'm done speaking</button>
+<div id="status"></div>
+<div id="chat"></div>
+<div id="result"></div>
+<form id="typed"><input id="typedText" placeholder="Mic not working? Type here"><button>Send</button></form>
+
+<script>
+let sessionId = null, recorder = null, stream = null, finished = false;
+const $ = id => document.getElementById(id);
+const status = t => $("status").textContent = t;
+
+function addMsg(who, text, meta) {
+  const d = document.createElement("div");
+  d.className = "msg " + who;
+  d.textContent = text;
+  if (meta) { const m = document.createElement("div"); m.className = "meta"; m.textContent = meta; d.appendChild(m); }
+  $("chat").appendChild(d);
+  d.scrollIntoView();
+}
+
+// Speak with a Hindi voice for Hindi replies, an Indian English voice otherwise.
+function speak(text, lang) {
+  return new Promise(resolve => {
+    const u = new SpeechSynthesisUtterance(text);
+    const voices = speechSynthesis.getVoices();
+    const want = lang === "hi" ? ["hi-IN"] : ["en-IN", "en-GB", "en-US"];
+    u.voice = want.map(l => voices.find(v => v.lang === l)).find(Boolean) || null;
+    u.lang = lang === "hi" ? "hi-IN" : "en-IN";
+    u.onend = resolve; u.onerror = resolve;
+    speechSynthesis.speak(u);
+  });
+}
+
+// Record until the person stops talking (about 1.3 s of quiet), or until they press "done".
+async function listen() {
+  if (!stream) {
+    status("Asking for the microphone... (click Allow if Chrome asks)");
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  }
+  const chunks = [];
+  recorder = new MediaRecorder(stream);
+  recorder.ondataavailable = e => chunks.push(e.data);
+  const stopped = new Promise(r => recorder.onstop = r);
+
+  const ctx = new AudioContext();
+  const analyser = ctx.createAnalyser();
+  ctx.createMediaStreamSource(stream).connect(analyser);
+  const buf = new Float32Array(analyser.fftSize);
+  let heardSpeech = false, quietSince = null;
+  const startedAt = Date.now();
+  const timer = setInterval(() => {
+    analyser.getFloatTimeDomainData(buf);
+    const rms = Math.sqrt(buf.reduce((a, x) => a + x * x, 0) / buf.length);
+    if (rms > 0.02) { heardSpeech = true; quietSince = null; }
+    else if (heardSpeech) { quietSince = quietSince || Date.now(); }
+    const longQuiet = quietSince && Date.now() - quietSince > 1300;
+    const tooLong = Date.now() - startedAt > 20000;
+    if ((longQuiet || tooLong) && recorder.state === "recording") recorder.stop();
+  }, 100);
+
+  recorder.start();
+  $("done").disabled = false;
+  status("Listening...");
+  await stopped;
+  clearInterval(timer); ctx.close();
+  $("done").disabled = true;
+  return new Blob(chunks, { type: recorder.mimeType });
+}
+
+async function sendTurn(blob, text) {
+  status("Thinking...");
+  const fd = new FormData();
+  fd.append("session_id", sessionId);
+  if (blob) fd.append("audio", blob, "turn.webm");
+  if (text) fd.append("text", text);
+  const res = await (await fetch("/api/turn", { method: "POST", body: fd })).json();
+  addMsg("user", res.transcript || "(nothing heard)");
+  addMsg("agent", res.reply, `${res.ms} ms`);
+  if (res.done) { finished = true; showResult(res.card, res.matches); }
+  status("Speaking...");
+  await speak(res.reply, res.lang);
+}
+
+function showResult(card, matches) {
+  if (!card) { status("Ended without a trip card."); return; }
+  const list = matches.map(m => `<div class="match"><b>${m.name}</b>${m.from ? " from " + m.from : ""} · ${m.start} to ${m.end}
+     · ${m.overlap_days} days together<br><span class="meta">${m.shared.join(", ") || "no shared tags"}${m.note ? " · " + m.note : ""} · score ${m.score}</span></div>`).join("");
+  $("result").innerHTML = `<div class="card"><b>Trip card saved</b><br>${card.city} · ${card.start} to ${card.end}
+     · budget ${card.budget || "any"}<br>vibe: ${card.vibe.join(", ") || "any"} · company for: ${card.company_for.join(", ").replaceAll("_", " ") || "anything"}
+     <h3>Travellers there at the same time</h3>${list || "<p>Nobody yet. You're the first.</p>"}</div>`;
+}
+
+async function start() {
+  const res = await (await fetch("/api/start", { method: "POST" })).json();
+  sessionId = res.session_id; finished = false;
+  $("chat").innerHTML = ""; $("result").innerHTML = "";
+  addMsg("agent", res.reply);
+  status("Speaking...");
+  await speak(res.reply, res.lang);
+}
+
+// The conversation loop: listen, send, speak, repeat until the code says we're done.
+$("go").onclick = async () => {
+  $("go").disabled = true;
+  try {
+    await start();
+    while (!finished) {
+      const blob = await listen();
+      await sendTurn(blob, "");
+    }
+    status("Done. Press Start talking to plan another trip.");
+  } catch (e) {
+    // Show the failure instead of hanging silently. Mic blocked is the common one.
+    const hint = e.name === "NotAllowedError" ? " Allow the microphone (lock icon in the address bar), or type below." : "";
+    status("Error: " + e.message + "." + hint);
+    console.error(e);
+  }
+  $("go").disabled = false;
+};
+$("done").onclick = () => recorder && recorder.state === "recording" && recorder.stop();
+
+// Typed fallback goes through the same server code, just without speech-to-text.
+$("typed").onsubmit = async e => {
+  e.preventDefault();
+  const t = $("typedText").value.trim();
+  if (!t) return;
+  if (!sessionId || finished) await start();
+  $("typedText").value = "";
+  await sendTurn(null, t);
+};
+speechSynthesis.getVoices(); // Chrome loads voices lazily; this warms the list
+</script>
+</body>
+</html>
