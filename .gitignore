@@ -1,0 +1,6 @@
+.env
+__pycache__/
+logs/*.jsonl
+data/trip_cards.jsonl
+.claude/
+agent.md
