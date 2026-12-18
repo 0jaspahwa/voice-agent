@@ -1,0 +1,18 @@
+[
+  {"name": "Priya", "from": "Pune", "city": "Goa", "start": "2026-12-19", "end": "2026-12-23", "budget": "low", "vibe": ["beach", "chill"], "company_for": ["meals", "day_trip"], "note": "Staying in a hostel in Anjuna"},
+  {"name": "Arjun", "from": "Delhi", "city": "Goa", "start": "2026-12-22", "end": "2026-12-28", "budget": "mid", "vibe": ["party", "beach"], "company_for": ["nightlife", "meals"], "note": "Here for the New Year week"},
+  {"name": "Sara", "from": "Berlin", "city": "Goa", "start": "2026-12-15", "end": "2026-12-21", "budget": "mid", "vibe": ["food", "culture"], "company_for": ["sightseeing", "meals"], "note": "Wants to see the old churches"},
+  {"name": "Kabir", "from": "Bangalore", "city": "Goa", "start": "2027-01-05", "end": "2027-01-09", "budget": "high", "vibe": ["adventure"], "company_for": ["day_trip"], "note": "Scuba at Grande Island"},
+  {"name": "Meera", "from": "Jaipur", "city": "Rishikesh", "start": "2026-12-18", "end": "2026-12-25", "budget": "low", "vibe": ["spiritual", "trek"], "company_for": ["trek", "meals"], "note": "Yoga course in the mornings"},
+  {"name": "Rohan", "from": "Mumbai", "city": "Rishikesh", "start": "2026-12-20", "end": "2026-12-22", "budget": "mid", "vibe": ["adventure"], "company_for": ["day_trip"], "note": "Rafting and bungee"},
+  {"name": "Tom", "from": "London", "city": "Rishikesh", "start": "2026-12-26", "end": "2027-01-04", "budget": "low", "vibe": ["chill", "spiritual"], "company_for": ["meals", "sightseeing"], "note": "Slow travel, no fixed plan"},
+  {"name": "Aisha", "from": "Hyderabad", "city": "Manali", "start": "2026-12-21", "end": "2026-12-27", "budget": "mid", "vibe": ["trek", "adventure"], "company_for": ["trek", "day_trip"], "note": "Hoping for snow at Solang"},
+  {"name": "Dev", "from": "Chandigarh", "city": "Manali", "start": "2026-12-24", "end": "2026-12-31", "budget": "low", "vibe": ["party", "chill"], "company_for": ["nightlife", "meals"], "note": "Working remotely from Old Manali"},
+  {"name": "Nisha", "from": "Kolkata", "city": "Manali", "start": "2027-01-10", "end": "2027-01-15", "budget": "high", "vibe": ["chill"], "company_for": ["sightseeing"], "note": "First solo trip"},
+  {"name": "Ishaan", "from": "Lucknow", "city": "Jaipur", "start": "2026-12-19", "end": "2026-12-21", "budget": "mid", "vibe": ["culture", "food"], "company_for": ["sightseeing", "meals"], "note": "Forts by day, food by night"},
+  {"name": "Lena", "from": "Paris", "city": "Jaipur", "start": "2026-12-27", "end": "2026-12-30", "budget": "mid", "vibe": ["culture"], "company_for": ["day_trip", "sightseeing"], "note": "Day trip to Pushkar planned"},
+  {"name": "Ananya", "from": "Chennai", "city": "Pondicherry", "start": "2026-12-20", "end": "2026-12-23", "budget": "low", "vibe": ["beach", "food"], "company_for": ["meals", "day_trip"], "note": "Cycling around the French quarter"},
+  {"name": "Vikram", "from": "Kochi", "city": "Pondicherry", "start": "2026-12-28", "end": "2027-01-02", "budget": "mid", "vibe": ["chill", "spiritual"], "company_for": ["sightseeing"], "note": "Auroville visit"},
+  {"name": "Zoya", "from": "Bhopal", "city": "Varanasi", "start": "2026-12-22", "end": "2026-12-26", "budget": "low", "vibe": ["spiritual", "culture"], "company_for": ["sightseeing", "meals"], "note": "Ghats at sunrise"},
+  {"name": "Sam", "from": "Sydney", "city": "Varanasi", "start": "2026-12-17", "end": "2026-12-20", "budget": "low", "vibe": ["food", "culture"], "company_for": ["meals"], "note": "Street food walk every evening"}
+]
